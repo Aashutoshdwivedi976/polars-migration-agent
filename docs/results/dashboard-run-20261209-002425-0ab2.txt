@@ -1,0 +1,43 @@
+﻿Run 20261209-002425-0ab2 (fake), verified
+
+Round 1: 50,000 rows, 2/7 steps match
+  ok   clean_orders
+  DIFF city_daily         612 rows differ in p90_delivery
+         hint: `p90_delivery` differs in 612 of 728 rows, both up and down, by a small amount (median 0.48%): looks like a different default method (quantile interpolation, ddof, rounding), not different rows.
+  DIFF store_scorecard    0 rows only in pandas, 8 only in Polars; 204 rows differ in rank, revenue_share
+         hint: 8 row(s) only in Polars have an empty `store_id`: Polars kept a group for missing store_id values, pandas did not.
+         hint: pandas returned 204 rows, Polars 212.
+  DIFF weekday_hour       24 rows only in pandas, 24 only in Polars; 144 rows differ in orders, avg_delivery
+         hint: `weekday` is shifted: Polars `weekday` = pandas `weekday` +1. Shifting it by -1 makes every row line up.
+  DIFF sla_by_city        8 rows differ in late_share
+         hint: `late_share` is higher in Polars in all 8 of 8 rows that differ (median relative difference 5.35%): a systematic difference, not noise. Check which rows each engine counts in the denominator.
+  DIFF active_customers   24 rows differ in customers, repeat_rate
+         hint: `customers` is exactly 1 higher in Polars in 24 of 24 rows: one extra value is being counted per group (a missing value counted as a value?).
+         hint: `repeat_rate` is higher in Polars in all 24 of 24 rows that differ (median relative difference 0.74%): a systematic difference, not noise. Check which rows each engine counts in the denominator.
+  ok   revenue_trend
+  agent fixes: city_daily, store_scorecard, weekday_hour, sla_by_city, active_customers
+
+Round 2: 50,000 rows, 7/7 steps match
+  ok   clean_orders
+  ok   city_daily
+  ok   store_scorecard
+  ok   weekday_hour
+  ok   sla_by_city
+  ok   active_customers
+  ok   revenue_trend
+
+Full-data verification: 5,000,000 rows, 7/7 steps match
+  ok   clean_orders
+  ok   city_daily
+  ok   store_scorecard
+  ok   weekday_hour
+  ok   sla_by_city
+  ok   active_customers
+  ok   revenue_trend
+
+Impact on 5,000,000 rows:
+  time    pandas     82.6 s   Polars   20.8 s   4.0x faster
+  memory  pandas     1906 MB  Polars   1665 MB   12.6% less at peak
+  parity  7/7 steps identical, 0 mismatches
+Status: verified
+Migrated module: C:\Users\hp\Projects\polars-migration-agent-main\server\migrated\quick_commerce_report.py
