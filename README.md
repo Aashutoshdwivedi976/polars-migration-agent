@@ -11,15 +11,18 @@ row, and every mismatch goes back to the agent with a diff report until all outp
 identical. Then it is verified once more on all **50 lakh** rows and the before/after is
 measured.\
 
-![Pipeline: translate, safety review, shadow run, compare, fix, verify](docs/pipeline.svg)
+![Polars Migration Agent end-to-end pipeline showing AI translation, safety review,
+shadow testing, iterative correction, and final verification](docs/pipeline-redesign.png)
 
-![Dashboard: impact, the round-by-round shadow test, a mismatch with its hint, pandas vs Polars code](docs/screenshot.png)
+![Polars Migration Agent dashboard illustration showing verified benchmark metrics,
+seven-report parity, correction rounds, and five-million-row verification](docs/dashboard-redesign.png)
 
 ## Results on the sample report
 
-A 7-step daily ops report for a fake 10-minute-delivery app (orders, revenue, p90 delivery
-time, store scorecard, weekday x hour heatmap, SLA misses, monthly active customers, 7-day
-revenue trend), on 50,00,000 orders:
+A seven-report daily ops pipeline for a fictional 10-minute-delivery app
+(clean orders, daily city metrics, store scorecard, weekday-by-hour activity,
+SLA misses by city, monthly active customers, 7-day revenue trend),
+on 50,00,000 orders:
 
 | | pandas | Polars (migrated) | |
 |---|---|---|---|
@@ -59,6 +62,19 @@ A separate Fake LLM dashboard run on December 9, 2026, used a
 This is a separate dashboard migration run, not one of the six CLI
 benchmark runs reported above.
 
+## Technology Stack
+
+| Area | Technologies |
+|---|---|
+| Language | Python 3.11+, TypeScript |
+| Data processing | Pandas, Polars, NumPy, PyArrow |
+| Backend API | FastAPI, Pydantic, Uvicorn |
+| AI integration | Anthropic Claude API, recorded Fake LLM provider |
+| Frontend | React 18, TypeScript, Vite |
+| Testing | pytest, HTTPX |
+| Code quality | Ruff, ESLint |
+| Dependency management | uv, npm |
+| Performance monitoring | psutil |
 
 ## Features
 
@@ -112,7 +128,7 @@ cd server
 Copy-Item .env.example .env   # then set ANTHROPIC_API_KEY, or LLM_PROVIDER=fake
 uv sync
 uv run python -m app.cli generate
-uv run uvicorn app.main:app --reload
+uv run uvicorn app.main:app --port 8000
 ```
 
 The API runs on http://localhost:8000 (docs at http://localhost:8000/docs).
@@ -131,8 +147,7 @@ Windows PowerShell note: If PowerShell blocks npm.ps1, use npm.cmd instead:
 npm.cmd ci
 npm.cmd run dev
 
-Open http://localhost:5173 and press **Run migration**. A run takes a minute or two: the fix
-rounds on 5 lakh rows, then the full 50 lakh-row check with pandas and Polars one at a time.
+Open http://localhost:5173 and press **Run migration**. The correction sample size is configurable; the documented dashboard run used 50,000 rows for fix rounds, followed by full verification on all 5,000,000 rows with pandas and Polars one at a time.
 
 ### Or from the command line
 
